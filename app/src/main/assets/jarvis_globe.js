@@ -40,6 +40,13 @@ body.jgm #jg{opacity:.4}
 #jgmsg #hudMsg{max-height:40vh}
 body.jg-open #jg{opacity:.25;filter:blur(1.5px)}
 body.jg-open #jgmsg{display:none!important}
+#jgmsg{top:71%!important}
+#jgbar{display:grid!important;grid-template-columns:1fr 1fr;gap:16px 10px!important;overflow:visible!important;top:calc(env(safe-area-inset-top,0px) + 84px)!important;left:10px!important;right:10px!important}
+#jgbar>*{align-self:center}
+#jgbar>#lang{grid-area:1/1;justify-self:start}
+#jgbar>#pause{grid-area:2/1;justify-self:start}
+#jgbar>#engBtn{grid-area:1/2;justify-self:end}
+#jgbar>#wakeBtn{grid-area:2/2;justify-self:end}
 #jgmsg,#jgmsg.has,#jgmsg #hudMsg,#jgmsg #live{background:transparent!important;border:0!important;box-shadow:none!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;padding:0!important;text-shadow:0 0 6px #01061a,0 0 12px #01061a,0 0 18px #01061a}
 #panelWrap .hud{position:relative;background:linear-gradient(160deg,rgba(8,30,80,.82),rgba(2,10,34,.86))!important;border:1px solid rgba(60,160,255,.65)!important;box-shadow:0 0 16px rgba(40,130,255,.35),inset 0 0 18px rgba(40,130,255,.12)!important}
 #panelWrap .hud::before,#panelWrap .hud::after{content:"";position:absolute;width:16px;height:16px;pointer-events:none}
