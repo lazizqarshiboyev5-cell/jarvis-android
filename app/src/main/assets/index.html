@@ -264,6 +264,33 @@ if(t&&t.length<raw.length*2+20)return t;
 }catch(e){}}
 return raw}
 async function onSpeech(raw){S.byVoice=true;const t=await fixSpeech(raw);add('u',t);handle(norm(t))}
+const WXRE=/ob[\s-]*havo|harorat|temperatura|погода|weather/i;
+const WXC={toshkent:[41.31,69.28],jizzax:[40.12,67.84],zomin:[39.96,68.40],samarqand:[39.65,66.96],buxoro:[39.77,64.43],qarshi:[38.86,65.79],namangan:[41.00,71.67],andijon:[40.78,72.34],navoiy:[40.08,65.38],nukus:[42.45,59.61],termiz:[37.22,67.28],urganch:[41.55,60.63],guliston:[40.49,68.78],fargona:[40.38,71.78],qoqon:[40.53,70.94],xiva:[41.38,60.36]};
+function WXD(c){if(c===0)return "ochiq osmon";if(c<=2)return "qisman bulutli";if(c===3)return "bulutli";if(c<=48)return "tumanli";if(c<=57)return "mayda yomg'ir";if(c<=67)return "yomg'ir";if(c<=77)return "qor";if(c<=82)return "jala";if(c<=86)return "qor jala";return "momaqaldiroq"}
+function wxF(x){x=Math.round(x);return x<0?"minus "+(-x):String(x)}
+async function wxGeo(n){try{const r=await fetch("https://geocoding-api.open-meteo.com/v1/search?count=1&format=json&name="+encodeURIComponent(n));const j=await r.json();const g=j.results&&j.results[0];return g?[g.latitude,g.longitude]:null}catch(e){return null}}
+async function weatherCmd(t){
+const STOP=/^(ob|havo\w*|harorat\w*|temperatura\w*|weather|qanday|qanaqa|necha|bugun|hozir|ayt\w*|ber\w*|korsat\w*|bormi|haqida|jonli|real|vaqt\w*|jarvis|jarves|gradus\w*|daraja\w*|va|bilan|menga|bizga|tekshir\w*|iltimos|sovuqmi|issiqmi|yomgir\w*|nima|ekan|hali|ham)$/;
+const ws=String(t).toLowerCase().replace(/[ʻʼ'`’]/g,"").split(/[^a-zа-яё]+/).filter(function(x){return x&&!STOP.test(x)});
+let key=ws[0]||"",lat,lon,s="";
+if(key){
+s=key.replace(/(dagi|dan|ning|da|ga|ni)$/,"");
+if(!WXC[key]&&WXC[s])key=s;
+if(WXC[key]){lat=WXC[key][0];lon=WXC[key][1]}
+else{let g=await wxGeo(key);if(!g&&s&&s!==key)g=await wxGeo(s);if(g){lat=g[0];lon=g[1]}}
+if(lat===undefined)return say("Bu joy topilmadi. Shahar nomini aniqroq ayting.");
+S.wc={key:key,lat:lat,lon:lon};
+}else if(S.wc){key=S.wc.key;lat=S.wc.lat;lon=S.wc.lon}
+else{key="toshkent";lat=41.31;lon=69.28}
+const cap=key.charAt(0).toUpperCase()+key.slice(1);
+try{
+const r=await fetch("https://api.open-meteo.com/v1/forecast?latitude="+lat+"&longitude="+lon+"&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=1");
+const j=await r.json();const c=j.current,d=j.daily;
+let m=cap+" uchun ob-havo: hozir "+wxF(c.temperature_2m)+" daraja, "+WXD(c.weather_code)+". Seziladigan harorat "+wxF(c.apparent_temperature)+". Namlik "+Math.round(c.relative_humidity_2m)+" foiz, shamol soatiga "+Math.round(c.wind_speed_10m)+" kilometr. Bugun "+wxF(d.temperature_2m_min[0])+" dan "+wxF(d.temperature_2m_max[0])+" gacha";
+if(d.precipitation_probability_max&&d.precipitation_probability_max[0]!=null)m+=", yog'ingarchilik ehtimoli "+Math.round(d.precipitation_probability_max[0])+" foiz";
+return say(m+".");
+}catch(e){return say("Ob-havo xizmatiga ulanib bo'lmadi. Internetni tekshiring.")}
+}
 
 /* ---------- Commands ---------- */
 
@@ -275,6 +302,7 @@ const showTab=n=>{const h=n==='home';$('home').classList.toggle('hidden',!h);$('
  if(n==='chat')$('chat').scrollTop=1e9;if(n==='tv'&&!tvLoaded)loadTv();scrollTo(0,0)};
 
 function handle(t){
+ if(WXRE.test(t))return weatherCmd(t);
  if(/^(stop|to'xta|to'xtat|jim|bas\b|хватит|стоп|хватит)/.test(t)){const was=S.speaking;stopSpeak();if(!was&&miniOn)closeMini();return add('s','⏹')}
  if(/^(musiqani|qo'shiqni|музыку)\s*(o'chir|to'xtat|yop|выключи)/.test(t))return closeMini(),say("Musiqa o'chdi.");
  if(miniOn&&/^(keyingi|keyin|next|следующ|o'tkaz)/.test(t))return nextTrack();
