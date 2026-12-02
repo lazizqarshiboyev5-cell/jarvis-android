@@ -175,7 +175,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
 
     inner class NativeBridge {
         @android.webkit.JavascriptInterface fun startListening(language: String) { runOnUiThread { startRecognition(language) } }
-        @android.webkit.JavascriptInterface fun stopListening() { runOnUiThread { recognizer?.cancel() } }
+        @android.webkit.JavascriptInterface fun stopListening() { runOnUiThread { recognizer?.cancel(); js("window.__jarvisSpeechEvent('end','')") } }
         @android.webkit.JavascriptInterface fun stopSpeaking() { runOnUiThread { tts?.stop() } }
         @android.webkit.JavascriptInterface fun getVoices(): String {
             val arr = JSONArray()

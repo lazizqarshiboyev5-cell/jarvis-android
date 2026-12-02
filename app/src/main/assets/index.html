@@ -256,7 +256,14 @@ function setMic(on){S.want=on;clearTimeout(S.idle);if(miniOn)miniCmd('setVolume'
   S.idle=setTimeout(()=>{if(false){setMic(false);note("Mikrofon o'chdi: gap eshitilmadi. Qayta yoqish uchun doirani bosing.")}},6000)}
  else{try{rec&&rec.abort()}catch{}stopAI()}
  ui()}
-function onSpeech(raw){S.byVoice=true;add('u',raw);handle(norm(raw))}
+async function fixSpeech(raw){
+if(S.key&&raw.length>2){try{
+const r=await Promise.race([gem([{role:'user',parts:[{text:raw}]}],"Sen ovoz tanish xatolarini tuzatuvchisan. Matn o'zbek tilida, sheva va rus yoki ingliz so'zlari aralash bo'lishi mumkin. Faqat tanish xatolarini tuzat, ma'noni o'zgartirma, savolga javob berma, izoh yozma. Faqat tuzatilgan matnni qaytar."),new Promise((a,b)=>setTimeout(b,4000))]);
+const t=String(r||'').trim();
+if(t&&t.length<raw.length*2+20)return t;
+}catch(e){}}
+return raw}
+async function onSpeech(raw){S.byVoice=true;const t=await fixSpeech(raw);add('u',t);handle(norm(t))}
 
 /* ---------- Commands ---------- */
 
