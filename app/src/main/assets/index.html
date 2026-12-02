@@ -423,7 +423,7 @@ async function groq(contents,sys){
  for(let pass=0;pass<2;pass++){
   for(const m of (GM||['llama-3.3-70b-versatile','llama-3.1-8b-instant'])){
    let st,j;
-   try{const r=await Promise.reject(new Error('groq_disabled'))||fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+S.gkey},body:JSON.stringify({model:m,messages:msgs,temperature:.6,max_tokens:2048})});st=r.status;j=await r.json()}
+   try{const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+S.gkey},body:JSON.stringify({model:m,messages:msgs,temperature:.6,max_tokens:2048})});st=r.status;j=await r.json()}
    catch(err){throw{code:-1,message:String(err&&err.message||err)}}
    const a=j.choices?.[0]?.message?.content;
    if(a){S.gmodel=m;return a}
@@ -431,7 +431,7 @@ async function groq(contents,sys){
    if([401,403].includes(st))throw last;
   }
   if(GM)break;
-  try{const r=await Promise.reject(new Error('groq_disabled'))||fetch('https://api.groq.com/openai/v1/models',{headers:{Authorization:'Bearer '+S.gkey}}),j=await r.json();
+  try{const r=await fetch('https://api.groq.com/openai/v1/models',{headers:{Authorization:'Bearer '+S.gkey}}),j=await r.json();
    const l=(j.data||[]).map(x=>x.id).filter(id=>!/whisper|guard|tts|playai|orpheus|safeguard|embed/i.test(id));
    const sc=id=>(/70b|120b|large|maverick|kimi/i.test(id)?2:0)+(/llama|gpt-oss|qwen|kimi/i.test(id)?1:0);
    l.sort((a,b)=>sc(b)-sc(a));if(!l.length)break;GM=l.slice(0,3)}catch{break}
