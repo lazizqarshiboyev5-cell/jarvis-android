@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="uz"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>J.A.R.V.I.S.</title><meta name="theme-color" content="#050a12">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;700&family=Orbitron:wght@600;700;900&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+:root{--bg:#050a12}*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:rgba(34,211,238,.35) transparent}
+body{background:var(--bg);color:#e2f1ff;font-family:Inter,system-ui,sans-serif;min-height:100vh;padding-top:env(safe-area-inset-top);padding-bottom:env(safe-area-inset-bottom);background-image:radial-gradient(circle at 50% 0,rgba(14,116,144,.22),transparent 60%),linear-gradient(rgba(34,211,238,.024) 1px,transparent 1px),linear-gradient(90deg,rgba(34,211,238,.024) 1px,transparent 1px);background-size:100% 100%,30px 30px,30px 30px}
+.o{font-family:Orbitron,sans-serif}.m{font-family:'JetBrains Mono',monospace}
+.hud{background:rgba(10,20,36,.92);border:1px solid rgba(56,189,248,.24);box-shadow:0 0 28px rgba(34,211,238,.05)}
+@keyframes idle{50%{transform:scale(1.06);box-shadow:0 0 24px rgba(34,211,238,.85)}}
+@keyframes act{0%,100%{transform:scale(.95);border-color:#10b981;box-shadow:0 0 18px rgba(16,185,129,.7)}50%{transform:scale(1.14);border-color:#22d3ee;box-shadow:0 0 32px rgba(34,211,238,.95)}}
+.reactor{width:40px;height:40px;border-radius:50%;border:2px solid #22d3ee;display:flex;align-items:center;justify-content:center;animation:idle 2.6s ease-in-out infinite;cursor:pointer}
+.reactor::after{content:"";width:18px;height:18px;border-radius:50%;background:radial-gradient(#fff,#22d3ee 65%,#0284c7)}
+.reactor.on{animation:act .48s ease-in-out infinite}
+.reactor.bad{border-color:#f43f5e!important}.reactor.bad::after{background:radial-gradient(#fff,#f43f5e 65%,#9f1239)}
+.reactor.warn{border-color:#f59e0b!important}.reactor.warn::after{background:radial-gradient(#fff,#f59e0b 65%,#b45309)}
+.btn{padding:.5rem .75rem;border-radius:.75rem;background:#0f1d33;border:1px solid rgba(56,189,248,.3);font-size:.75rem;color:#bae6fd}
+.btn.act{background:rgba(34,211,238,.25);border-color:#22d3ee;color:#fff}
+.go{background:linear-gradient(90deg,#0ea5e9,#22d3ee);color:#020617;font-weight:700;border-radius:.75rem}
+.msg{max-width:88%;padding:.55rem .8rem;border-radius:.9rem;font-size:.875rem;line-height:1.45;white-space:pre-wrap}
+.u{align-self:flex-end;background:rgba(14,165,233,.25);border:1px solid rgba(56,189,248,.4)}
+.a{align-self:flex-start;background:#0f1d33;border:1px solid rgba(56,189,248,.2)}
+.s{align-self:center;font-size:.7rem;color:#67e8f9;opacity:.8}
+input,select{background:#050a12;border:1px solid rgba(56,189,248,.3);border-radius:.75rem;padding:.6rem .8rem;color:#e0f2fe}
+input:focus,select:focus{outline:0;border-color:#22d3ee}
+@media(max-width:640px){input,select{font-size:16px!important}}
+
+#home{min-height:calc(100dvh - 24px);justify-content:center}
+#hud{--hud:min(94vw,64dvh);width:var(--hud);height:var(--hud)}
+.ring{position:absolute;inset:0;width:100%;height:100%}.sp{transform-origin:50% 50%;will-change:transform;animation:spin 80s linear infinite}.sp.r{animation-direction:reverse}.sp.f{animation-duration:45s}.sp.s{animation-duration:140s}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes idle2{50%{transform:scale(1.025)}}
+@keyframes act2{0%,100%{transform:scale(.97);border-color:#10b981}50%{transform:scale(1.05);border-color:#22d3ee}}
+.glow{filter:drop-shadow(0 0 3px rgba(34,211,238,.9))}
+.core{position:absolute;left:37.15%;top:37.15%;width:25.7%;height:25.7%;border-radius:50%;background:#030d16;border:clamp(3px,.9vw,6px) solid #22d3ee;box-shadow:0 0 30px rgba(34,211,238,.55),inset 0 0 22px rgba(34,211,238,.25);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2%;cursor:pointer;animation:idle2 3s ease-in-out infinite;color:#22d3ee;padding:0}
+.core.on{animation:act2 .5s ease-in-out infinite}
+.core.warn{border-color:#f59e0b;box-shadow:0 0 30px rgba(245,158,11,.5),inset 0 0 22px rgba(245,158,11,.2)}
+.core.bad{border-color:#f43f5e;box-shadow:0 0 34px rgba(244,63,94,.65),inset 0 0 22px rgba(244,63,94,.25)}
+.core-t{font-size:calc(var(--hud)*.043);font-weight:700;letter-spacing:.02em;line-height:1}
+.core-s{font-size:calc(var(--hud)*.024);letter-spacing:.25em;margin-right:-.25em;line-height:1}
+.orb{position:absolute;width:11.7%;height:11.7%;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(#0d3347,#04101a 75%);border:2px solid rgba(34,211,238,.55);box-shadow:0 0 18px rgba(34,211,238,.45);display:flex;align-items:center;justify-content:center;font-size:calc(var(--hud)*.05);line-height:1;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.orb:active{transform:translate(-50%,-50%) scale(.92)}
+.orb.off{opacity:.45;filter:grayscale(1)}
+.orb.bad{border-color:#f43f5e;box-shadow:0 0 20px rgba(244,63,94,.8)}
+@media(prefers-reduced-motion:reduce){.sp,.core{animation:none}}
+#mini{position:fixed;left:50%;margin-left:-46px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:40;width:92px;height:92px}
+#miniC{position:relative;width:92px;height:92px;border-radius:50%;overflow:hidden;border:2px solid #22d3ee;background:#000;box-shadow:0 0 18px rgba(34,211,238,.6)}
+#miniFr{position:absolute;left:50%;top:50%;width:356px;height:200px;border:0;transform:translate(-50%,-50%) scale(.46);pointer-events:none}
+#miniTap{position:absolute;inset:0;width:100%;height:100%;background:transparent;border:0;border-radius:50%;padding:0}
+#miniX{position:absolute;right:-6px;top:-6px;width:26px;height:26px;border-radius:50%;background:#0f1d33;border:1px solid #22d3ee;color:#e0f2fe;font-size:12px;line-height:1;padding:0}
+body.mini{padding-bottom:calc(env(safe-area-inset-bottom,0px) + 116px)}
+html,body{overflow-x:hidden;max-width:100%}
+#hud{overflow:hidden;contain:paint}
+body.mini .sp,body.mini .core{animation:none!important}
+#mini{bottom:calc(env(safe-area-inset-bottom,0px) + 20px);transform:translateZ(0);left:0;right:0;margin-left:auto;margin-right:auto;width:240px;height:92px}
+#mini:not(.hidden){display:flex;align-items:center;justify-content:space-between}
+#miniC{clip-path:circle(50%);-webkit-clip-path:circle(50%);isolation:isolate;flex:none}
+.mb{width:58px;height:58px;border-radius:50%;background:#0f1d33;border:2px solid #22d3ee;color:#e0f2fe;font-size:24px;line-height:1;padding:0;flex:none;box-shadow:0 0 12px rgba(34,211,238,.4)}
+.mb:active{background:rgba(34,211,238,.3)}
+#mini{width:300px}
+#miniC{width:164px;height:92px;border-radius:12px;clip-path:none;-webkit-clip-path:none}
+#miniX{right:auto;left:calc(50% + 66px);top:-12px}
+
+</style></head>
+<body class="p-3 sm:p-5 flex flex-col items-center">
+<div class="w-full max-w-5xl flex flex-col gap-3">
+<main id="home" class="flex flex-col items-center gap-3">
+ <div id="hud" class="relative">
+  <svg viewBox="0 0 400 400" class="ring" aria-hidden="true"><defs><radialGradient id="g"><stop offset="0" stop-color="#22d3ee" stop-opacity=".38"/><stop offset=".6" stop-color="#0e7490" stop-opacity=".16"/><stop offset="1" stop-color="#0e7490" stop-opacity="0"/></radialGradient></defs>
+   <circle cx="200" cy="200" r="150" fill="url(#g)"/>
+   <circle cx="200" cy="200" r="197" fill="none" stroke="#22d3ee" stroke-opacity=".55" stroke-width="1.5"/></svg>
+  <svg viewBox="0 0 400 400" class="ring sp s" fill="none" stroke="#22d3ee" aria-hidden="true"><circle cx="200" cy="200" r="190" stroke-opacity=".7" stroke-width="11" stroke-dasharray="1.4 8.5"/></svg>
+  <svg viewBox="0 0 400 400" class="ring sp f" fill="none" stroke="#22d3ee" stroke-linecap="round" aria-hidden="true"><circle cx="200" cy="200" r="177" stroke-opacity=".16" stroke-width="9" stroke-dasharray="150 30 90 70 200 55 140 90 210 77"/><circle cx="200" cy="200" r="177" stroke-width="3.4" stroke-dasharray="150 30 90 70 200 55 140 90 210 77"/></svg>
+  <svg viewBox="0 0 400 400" class="ring sp r" fill="none" stroke="#67e8f9" stroke-linecap="round" aria-hidden="true"><circle cx="200" cy="200" r="165" stroke-opacity=".8" stroke-width="1.6" stroke-dasharray=".1 6"/></svg>
+  <svg viewBox="0 0 400 400" class="ring sp" fill="none" stroke="#22d3ee" aria-hidden="true"><circle cx="200" cy="200" r="153" stroke-opacity=".8" stroke-width="3" stroke-dasharray="7 11"/></svg>
+  <svg viewBox="0 0 400 400" class="ring sp r f" fill="none" stroke="#22d3ee" stroke-linecap="round" aria-hidden="true"><circle cx="200" cy="200" r="127" stroke-opacity=".38" stroke-width="15" stroke-dasharray="100 99.5"/></svg>
+  <svg viewBox="0 0 400 400" class="ring" fill="none" stroke="#22d3ee" aria-hidden="true"><circle cx="200" cy="200" r="137" stroke-opacity=".7" stroke-width="1.6"/><circle cx="200" cy="200" r="104" stroke-opacity=".8" stroke-width="2"/></svg>
+  <svg viewBox="0 0 400 400" class="ring sp s" fill="none" stroke="#22d3ee" aria-hidden="true"><circle cx="200" cy="200" r="116" stroke-opacity=".8" stroke-width="1.6" stroke-dasharray="40 8 12 8"/></svg>
+  <div id="clock" class="m absolute left-0 right-0 text-center text-cyan-300" style="top:30.5%;letter-spacing:.2em;font-size:calc(var(--hud)*.034)"></div>
+  <button id="reactor" class="core" aria-label="Mikrofon / to'xtatish">
+   <span class="o core-t">JARVIS</span>
+   <span class="o core-s" id="status">STANDBY</span>
+   <span class="flex items-center gap-1"><span id="dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span><span id="mood" style="font-size:calc(var(--hud)*.03)">🤖</span></span>
+  </button>
+  <button id="chatBtn" class="orb" title="Chat" aria-label="Chat">💬</button>
+  <button id="tvBtn" class="orb" title="TradingView" aria-label="TradingView">📈</button>
+  <button id="apiBtn" class="orb" title="API kalit" aria-label="API kalit">🔑</button>
+  <button id="voiceBtn" class="orb" title="Ovoz" aria-label="Ovoz">🔊</button>
+  <button id="brainBtn" class="orb" title="Tizim va aql" aria-label="Tizim">🧠</button>
+ </div>
+ <div id="live" class="m text-xs text-cyan-300/80 min-h-[1.2rem] text-center px-4 max-w-md"></div>
+ <div id="hudMsg" class="text-sm text-center px-4 max-w-md min-h-[3rem] max-h-32 overflow-y-auto text-sky-50"></div>
+ <div class="flex flex-wrap justify-center items-center gap-2">
+  <select id="lang" class="!py-2 text-xs"><option value="uz-UZ">UZ</option><option value="ru-RU">RU</option><option value="en-US">EN</option></select>
+  <select id="pause" class="!py-2 text-xs" title="Tinglash pauzasi"><option value="1500">⏱ 1.5s</option><option value="3000">⏱ 3s</option><option value="5000">⏱ 5s</option><option value="8000">⏱ 8s</option></select>
+  <button id="wakeBtn" class="btn m">Jarves: ON</button>
+  <button id="engBtn" class="btn m">Mikrofon: AI</button>
+ </div>
+</main>
+<div id="panelWrap" class="hidden w-full flex flex-col gap-3">
+<nav class="flex gap-2">
+ <button id="backBtn" class="btn o font-bold" aria-label="Bosh sahifa">⌂</button>
+ <button class="btn o font-bold tab flex-1 act" data-p="chat">CHAT</button>
+ <button class="btn o font-bold tab flex-1" data-p="tv">TRADINGVIEW</button>
+ <button class="btn o font-bold tab flex-1" data-p="sys">TIZIM</button>
+</nav>
+
+<section id="p-chat" class="hud rounded-2xl p-4 flex flex-col gap-2">
+ <div class="flex justify-end"><button id="chatClr" class="btn m">🗑 Chatni tozala</button></div>
+ <div id="chat" class="overflow-y-auto flex flex-col gap-2.5 pr-1" style="height:calc(100dvh - 380px);min-height:220px"></div>
+  <form id="form" class="flex items-center gap-2 pt-2 border-t border-sky-400/15">
+  <button type="button" id="mic" class="btn o font-bold shrink-0 !py-3">MIR</button>
+  <input id="inp" autocomplete="off" class="flex-1 min-w-0 w-0 text-sm" placeholder="Yozing yoki MIR bosing...">
+  <button class="go o text-xs px-4 py-3 shrink-0">YUBOR</button>
+ </form>
+</section>
+
+
+
+<section id="p-tv" class="hidden hud rounded-2xl p-4 flex flex-col gap-3">
+ <div class="flex flex-wrap gap-2">
+  <select id="sym" class="m text-xs"><option value="BINANCE:BTCUSDT">BTCUSDT</option><option value="BINANCE:ETHUSDT">ETHUSDT</option><option value="OANDA:XAUUSD">XAUUSD</option><option value="NASDAQ:AAPL">AAPL</option><option value="NASDAQ:NVDA">NVDA</option><option value="FX_IDC:USDUZS">USDUZS</option></select>
+  <select id="iv" class="m text-xs"><option value="15">15m</option><option value="60" selected>1H</option><option value="240">4H</option><option value="1D">1D</option><option value="1W">1W</option></select>
+  <button id="analyze" class="go o text-xs px-4 py-2">TAHLIL</button></div>
+ <div class="w-full rounded-xl overflow-hidden border border-sky-400/25" style="height:60dvh"><iframe id="tv" style="width:100%;height:100%;border:0"></iframe></div>
+ <div id="tvBox" class="rounded-xl bg-[#0f1d33] border border-sky-400/25 p-3.5 m text-xs whitespace-pre-line leading-relaxed">"TAHLIL" tugmasini bosing yoki ayting: "Jarvis, bitcoin tahlil".</div>
+</section>
+
+<section id="p-find" class="hidden hud rounded-2xl p-4 flex flex-col gap-3">
+ <div id="findQ" class="o text-sm font-bold text-cyan-300"></div>
+ <div id="findA" class="text-sm leading-relaxed whitespace-pre-line"></div>
+ <div class="o text-xs font-bold text-cyan-300">MANBALAR</div>
+ <div id="findSrc" class="flex flex-col gap-1.5"></div>
+ <button id="findG" class="go o text-xs px-4 py-3">GOOGLE'DA OCHISH</button>
+</section>
+
+<section id="p-sys" class="hidden hud rounded-2xl p-4 flex flex-col gap-3">
+ <div class="flex items-center gap-3"><span id="sysEmo" class="text-4xl">🤖</span>
+  <div class="flex-1 min-w-0"><div id="sysHead" class="o text-sm font-bold text-cyan-300">Tekshirilmoqda...</div><div id="sysSub" class="m text-[11px] text-sky-200/70"></div></div>
+  <button id="diagBtn" class="go o text-xs px-4 py-2">QAYTA</button></div>
+ <div id="sysList" class="flex flex-col gap-2"></div>
+ <div class="o text-xs font-bold text-cyan-300 mt-2">🧠 AQL VA XOTIRA</div>
+ <div id="brain" class="rounded-xl bg-[#0f1d33] border border-sky-400/25 p-3.5 m text-xs whitespace-pre-line leading-relaxed"></div>
+ <div class="flex gap-2"><button id="learnBtn" class="btn m flex-1">HOZIR O'RGAN</button><button id="memClr" class="btn m flex-1">XOTIRANI TOZALA</button></div>
+ <div class="o text-xs font-bold text-cyan-300 mt-2">⚠ XATOLAR JURNALI</div>
+ <div id="errLog" class="m text-[11px] text-rose-300/90 whitespace-pre-line">Xato yo'q.</div>
+</section>
+</div></div>
+
+<div id="mini" class="hidden"><button id="miniPrev" class="mb" aria-label="Oldingi">⏮</button><div id="miniC"><iframe id="miniFr" allow="autoplay; encrypted-media" title="Mini player"></iframe><button id="miniTap" aria-label="Pauza / davom"></button></div><button id="miniNext" class="mb" aria-label="Keyingi">⏭</button><button id="miniX" aria-label="Yopish">✕</button></div>
+
+<div id="modal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+ <div class="hud rounded-2xl w-full max-w-md p-5 flex flex-col gap-3 border border-cyan-400/50">
+  <div class="o text-xs font-bold text-cyan-300">API KEY</div>
+  <div class="text-xs text-sky-200/80">Bepul Gemini kaliti: <a class="underline text-cyan-300" target="_blank" href="https://aistudio.google.com/apikey">aistudio.google.com/apikey</a>. Kalit faqat shu telefonda saqlanadi.</div>
+  <input type="password" id="key" placeholder="Gemini API Key (asosiy)" class="m text-xs">
+  <input type="password" id="gkey" placeholder="Groq kaliti (zaxira, ixtiyoriy)" class="m text-xs">
+  <div class="text-xs text-sky-200/80">Groq kaliti: <a class="underline text-cyan-300" target="_blank" href="https://console.groq.com/keys">console.groq.com/keys</a>. Gemini ishlamasa, Jarvis Groq'ga o'tadi.</div>
+  <input type="password" id="ykey" placeholder="YouTube Data API kaliti (mini player)" class="m text-xs">
+  <div class="flex justify-end gap-2"><button id="kClose" class="btn m">YOPISH</button><button id="kSave" class="go o text-xs px-4 py-2">SAQLASH</button></div>
+ </div></div>
+
+<script>
+const $=id=>document.getElementById(id), ls=localStorage;
+const S={ytk:ls.jyk||'',gkey:ls.jgk||'',byVoice:false,eng:ls.jeng||'ai',aiFail:0,endw:ls.je!=='0',pause:+ls.jp5||5000,buf:'',pt:0,key:ls.jk||'',voice:ls.jv!=='0',wake:ls.jw==='1',lang:ls.jl||'uz-UZ',listening:false,speaking:false,want:false,busy:false,awake:0,tok:0};
+const norm=t=>t.toLowerCase().replace(/[ʻʼ’`‘´]/g,"'").replace(/[.,!?;:"]/g,' ').replace(/\s+/g,' ').trim();
+const WAKE=/\b(jarvis|jarves|jarvas|jarvez|jarvus|jarvic|zharvis|darvis|jarviz|jarvish|charvis|sharvis|harvis|jarviss|жарвиз|жарвис|жарвес|джарвис|джарвес|ярвис)\b/g;
+
+/* ---------- UI helpers ---------- */
+function add(c,t){const d=document.createElement('div');d.className='msg '+c;d.textContent=t;$('chat').append(d);$('chat').scrollTop=1e9;saveCh(c,t);
+ const h=$('hudMsg');if(h){h.textContent=(c==='u'?'› ':'')+t;h.style.color=c==='u'?'#7dd3fc':c==='s'?'#fcd34d':'#f0f9ff'}}
+function ui(){
+ const st=S.speaking?'GAPIRYAPMAN':S.busy?"O'YLAYAPMAN":S.listening?'TINGLAYAPMAN':'STANDBY';
+ $('status').textContent=st;$('reactor').classList.toggle('on',S.speaking||S.listening);
+ $('dot').style.background=S.listening?'#22d3ee':S.speaking?'#f59e0b':'#34d399';
+ $('mic').classList.toggle('act',S.want);$('mic').textContent=S.want?'MIR •':'MIR';
+ $('voiceBtn').classList.toggle('off',!S.voice);$('wakeBtn').textContent='Jarves: '+(S.endw?'ON':'OFF');
+ $('wakeBtn').classList.toggle('act',S.endw);$('engBtn').textContent='Mikrofon: '+(S.eng==='ai'?'AI':'Brauzer');$('engBtn').classList.toggle('act',S.eng==='ai');
+}
+setInterval(()=>$('clock').textContent=new Date().toLocaleTimeString('en-GB'),1000);
+
+/* ---------- Speech output ---------- */
+const PREF={'uz-UZ':['uz','tr','ru'],'ru-RU':['ru'],'en-US':['en']};
+function pickVoice(){const ss=window.speechSynthesis;if(!ss)return null;const vs=ss.getVoices();for(const p of PREF[S.lang]){const v=vs.find(v=>v.lang.toLowerCase().startsWith(p));if(v)return v}return null}
+let aud=null;
+function stopSpeak(){S.tok++;if(aud){aud.onended=aud.onerror=null;aud.pause();aud=null}try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch{}S.speaking=false;ui();afterSpeak()}
+function chunk(t){const o=[];(t.match(/[^.!?\n]+[.!?]?/g)||[t]).forEach(p=>{p=p.trim();while(p.length>180){let k=p.lastIndexOf(' ',180);if(k<50)k=180;o.push(p.slice(0,k));p=p.slice(k).trim()}if(p)o.push(p)});return o}
+function finish(my){if(my===S.tok){clearTimeout(S.wd);S.speaking=false;ui();afterSpeak()}}
+function hasUz(){const ss=window.speechSynthesis;return !!ss&&ss.getVoices().some(v=>v.lang.toLowerCase().startsWith('uz'))}
+function gtts(parts,my,i=0){
+ if(my!==S.tok)return;if(i>=parts.length)return finish(my);
+ const tl=S.lang==='ru-RU'?'ru':S.lang==='en-US'?'en':'uz';
+ aud=new Audio('https://translate.google.com/translate_tts?ie=UTF-8&client=tw-ob&tl='+tl+'&q='+encodeURIComponent(parts[i]));
+ aud.onended=()=>{okk('tts');gtts(parts,my,i+1)};aud.onerror=()=>{fail('tts','Ovoz xizmati yuklanmadi');finish(my)};
+ aud.play().catch(()=>{fail('tts','Ovoz xizmati ishga tushmadi');finish(my)});
+}
+function native(parts,my){
+ const ss=window.speechSynthesis;if(!ss||my!==S.tok)return finish(my);
+ parts.forEach((p,i)=>{const u=new SpeechSynthesisUtterance(p),v=pickVoice();
+  if(v){u.voice=v;u.lang=v.lang}else u.lang=S.lang;
+  if(i===parts.length-1)u.onend=u.onerror=()=>finish(my);
+  ss.speak(u)});
+}
+function say(text,log=true,force){
+ if(log)add('a',text);
+ if(!S.voice)return afterSpeak();
+ S.tok++;if(aud){aud.onended=aud.onerror=null;aud.pause();aud=null}try{window.speechSynthesis&&window.speechSynthesis.cancel()}catch{}
+ const my=S.tok,parts=chunk(text.replace(/[*_`#>~]/g,'').replace(/https?:\S+/g,''));
+ if(!parts.length)return afterSpeak();
+ S.speaking=true;clearTimeout(S.wd);S.wd=setTimeout(()=>finish(my),Math.max(8000,text.length*110));if(rec&&S.listening)try{rec.abort()}catch{}ui();
+ if(!window.speechSynthesis||(S.lang==='uz-UZ'&&!hasUz()))gtts(parts,my);else native(parts,my);
+}
+function afterSpeak(){S.muteUntil=Date.now()+700;if(S.want)setTimeout(startRec,300)}
+
+/* ---------- Speech input ---------- */
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let rec;
+const seen={};function note(m){if(Date.now()-(seen[m]||0)>15000){seen[m]=Date.now();add('s',m)}}
+const armDelay=()=>Math.max(400,S.pause-(Date.now()-(S.lastVoice||0)));
+function startRec(){
+ if(S.eng==='ai'&&S.key&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia&&!window.__JARVIS_NATIVE_SR)return startAI();
+ if(!SR){note("Brauzer ovoz tanishni qo'llamaydi (Chrome ishlating).");S.want=false;return ui()}
+ if(!S.want||S.listening||S.speaking)return;
+ rec=new SR();rec.lang=S.lang;rec.interimResults=true;rec.continuous=false;S.cur='';
+ rec.onstart=()=>{S.listening=true;okk('rec');S.delay=250;ui()};
+ rec.onresult=e=>{S.lastVoice=Date.now();S.cur=e.results[e.results.length-1][0].transcript.trim();clearTimeout(S.pt);$('live').textContent=((S.buf+' '+S.cur).trim());tryEnd()};
+ rec.onerror=e=>{if(e.error!=='no-speech'&&e.error!=='aborted')fail('rec',e.error);if(e.error==='not-allowed'||e.error==='service-not-allowed'){S.want=false;note('Mikrofon ruxsati berilmagan (HTTPS va ruxsat kerak).')}
+  else if(e.error==='network'){S.delay=2500;note('Ovoz tanish uchun internet kerak.')}};
+ rec.onend=()=>{S.listening=false;
+  if(S.cur){S.buf=(S.buf+' '+S.cur).trim();S.cur=''}
+  clearTimeout(S.pt);if(tryEnd())return;
+  if(S.buf)S.pt=setTimeout(submit,armDelay());
+  else $('live').textContent='';
+  ui();if(S.want&&!S.speaking)setTimeout(startRec,S.delay||250)};
+ try{rec.start()}catch{}
+}
+const ENDW=/(?:^|\s)(jarvis|jarves|jarvas|jarvez|jarvus|jarvic|zharvis|darvis|jarviz|jarvish|charvis|sharvis|harvis|jarviss|жарвиз|жарвис|жарвес|джарвис|джарвес|ярвис)\s*$/,ANYW=new RegExp(ENDW.source.replace('\\s*$',''),'g');
+function tryEnd(){
+ if(!S.endw)return false;
+ const full=norm((S.buf+' '+S.cur).trim());if(!ENDW.test(full))return false;
+ const cmd=full.replace(ANYW,' ').replace(/\s+/g,' ').trim();
+ S.buf='';S.cur='';clearTimeout(S.pt);$('live').textContent='';
+ if(!cmd)return false;
+ setMic(false);S.byVoice=true;add('u',cmd);handle(cmd);return true;
+}
+function submit(){const t=S.buf;S.buf='';S.cur='';$('live').textContent='';if(!t)return;try{rec.abort()}catch{}setMic(false);onSpeech(t)}
+function setMic(on){S.want=on;clearTimeout(S.idle);if(miniOn)miniCmd('setVolume',[on?20:100]);
+ if(on){
+  if(typeof AndroidAPI!=='undefined'&&AndroidAPI.hasPermission&&!AndroidAPI.hasPermission('android.permission.RECORD_AUDIO')){
+   window.addEventListener('permissionResult',function jarvisMicPermission(e){if(e.detail&&e.detail.callbackId==='jarvis-mic'){window.removeEventListener('permissionResult',jarvisMicPermission);if(e.detail.granted){S.micOn=Date.now();startRec()}else{S.want=false;note('Mikrofon ruxsati berilmadi. Sozlamalardan ruxsat bering.')}ui()}},{once:false});
+   AndroidAPI.requestPermission('android.permission.RECORD_AUDIO','jarvis-mic');ui();return;
+  }
+  S.micOn=Date.now();try{navigator.vibrate&&navigator.vibrate(40)}catch{}startRec();
+  S.idle=setTimeout(()=>{if(S.want&&!S.buf&&(S.lastVoice||0)<S.micOn){setMic(false);note("Mikrofon o'chdi: gap eshitilmadi. Qayta yoqish uchun doirani bosing.")}},6000)}
+ else{try{rec&&rec.abort()}catch{}stopAI()}
+ ui()}
+function onSpeech(raw){S.byVoice=true;add('u',raw);handle(norm(raw))}
+
+/* ---------- Commands ---------- */
+
+const SYM=[[/bitcoin|btc|bitkoin|биткоин/,'BINANCE:BTCUSDT'],[/ethereum|eth\b|efir|эфир/,'BINANCE:ETHUSDT'],[/oltin|gold|xau|золото/,'OANDA:XAUUSD'],[/apple|aapl|эппл/,'NASDAQ:AAPL'],[/nvidia|nvda|нвидиа/,'NASDAQ:NVDA'],[/dollar|so'm|usd|доллар|uzs/,'FX_IDC:USDUZS']];
+const IV=[[/15 ?(min|daq|мин)/,'15'],[/\b(1 soat|bir soat|1h|1 час)\b/,'60'],[/\b(4 soat|to'rt soat|4h|4 час)\b/,'240'],[/kunlik|1d\b|день|daily/,'1D'],[/haftalik|1w\b|неделя|weekly/,'1W']];
+const showTab=n=>{const h=n==='home';$('home').classList.toggle('hidden',!h);$('panelWrap').classList.toggle('hidden',h);
+ ['chat','tv','sys','find'].forEach(x=>$('p-'+x).classList.toggle('hidden',x!==n));
+ document.querySelectorAll('.tab').forEach(b=>b.classList.toggle('act',b.dataset.p===n));
+ if(n==='chat')$('chat').scrollTop=1e9;if(n==='tv'&&!tvLoaded)loadTv();scrollTo(0,0)};
+
+function handle(t){
+ if(/^(stop|to'xta|to'xtat|jim|bas\b|хватит|стоп|хватит)/.test(t)){const was=S.speaking;stopSpeak();if(!was&&miniOn)closeMini();return add('s','⏹')}
+ if(/^(musiqani|qo'shiqni|музыку)\s*(o'chir|to'xtat|yop|выключи)/.test(t))return closeMini(),say("Musiqa o'chdi.");
+ if(miniOn&&/^(keyingi|keyin|next|следующ|o'tkaz)/.test(t))return nextTrack();
+ if(miniOn&&/^(oldingi|avvalgi|prev|предыдущ)/.test(t))return prevTrack();
+ if(/^(tizim|holat|diagnostika|tekshir|система|диагностика|status)/.test(t)){showTab('sys');return runDiag(true).then(r=>{const b=r.filter(z=>z[1]===0).map(z=>z[0]);say(mood(r)[1]+(b.length?' Ishlamayotgani: '+b.join(', ')+'.':''))})}
+ if(/^(bosh sahifa|bosh|orqaga|asosiy|home|назад|домой)/.test(t)){showTab('home');return say('Bosh sahifa.')}
+ if(/^(chatni tozala|suhbatni tozala|очисти чат)/.test(t))return $('chatClr').click(),say('Chat tozalandi.');
+ let mm;
+ if(mm=t.match(/^(?:eslab qol|esla|запомни|remember)\s+(.+)/)){const a=MEM();a.push(mm[1].slice(0,120));saveMem(a);renderDiag();return say('Eslab qoldim: '+mm[1])}
+ if(/^(nimalarni eslading|nimani eslading|что ты помнишь)/.test(t)){const a=MEM();return say(a.length?'Men bilaman: '+a.join('; '):'Hali hech narsa eslab qolmaganman.')}
+ if(/^(unut|забудь|forget)/.test(t)){saveMem([]);renderDiag();return say('Xotira tozalandi.')}
+ // tabs
+ let m;
+ if(/^(chat|suhbat|чат)/.test(t)){showTab('chat');return say('Chat.')}
+ if(/(tradingview|trading view|grafik|chart|график)/.test(t)||/tahlil|анализ|analy/.test(t)){
+  const s=SYM.find(x=>x[0].test(t)),i=IV.find(x=>x[0].test(t));
+  if(s)$('sym').value=s[1];if(i)$('iv').value=i[1];tvLoaded=true;showTab('tv');loadTv();
+  if(/tahlil|анализ|analy/.test(t)){say('Tahlil tayyorlanyapti.');return analyze()}
+  return say('Grafik ochildi: '+$('sym').selectedOptions[0].text+', '+$('iv').selectedOptions[0].text+'.');
+ }
+ // in-page timer
+ if((m=t.match(/(\d+)\s*(soniya|sekund|sek|секунд|daqiqa|daq|minut|min|минут|soat|час)/))&&/taymer|timer|таймер|eslat|напомни|belgila/.test(t)){
+  const n=+m[1],u=m[2],ms=n*1000*(/^(so[n]|sek|секунд)/.test(u)?1:/^(soat|час)/.test(u)?3600:60);
+  const bv=S.byVoice;setTimeout(()=>{beep();say('Taymer tugadi: '+m[0],true,bv);try{navigator.vibrate&&navigator.vibrate([300,150,300])}catch{}},ms);
+  return say(m[0]+'ga taymer qo\'yildi. Sahifa ochiq turishi kerak.');
+ }
+ if(/soat necha|vaqt necha|который час|what time/.test(t))return say(new Date().toLocaleTimeString('en-GB',{hour:'2-digit',minute:'2-digit'})+' bo\'ldi.');
+ if(/qo'shiq|qo'shig|musiqa|ijro|включи|поставь|\bplay\b|\bqo'y(?:ib ber|ing|gin)?\b/.test(t))return playYT(ytQuery(t));
+ ask(t);
+}
+let miniOn=false,miniPlaying=false;
+function closeMini(){miniOn=miniPlaying=false;$('miniFr').src='about:blank';$('mini').classList.add('hidden');document.body.classList.remove('mini')}
+function miniCmd(f,a){try{$('miniFr').contentWindow.postMessage(JSON.stringify({event:'command',func:f,args:a===undefined?'':a}),'*')}catch{}}
+$('miniTap').onclick=()=>{miniPlaying=!miniPlaying;miniCmd(miniPlaying?'playVideo':'pauseVideo');$('mini').style.opacity=miniPlaying?1:.65};
+$('miniX').onclick=closeMini;
+const decodeH=h=>new DOMParser().parseFromString(h,'text/html').body.textContent;
+function ytQuery(t){const SW=new Set(["qo'y","qo'yib","qo'ying","qo'ygin","ber","qo'shiq","qo'shiqni","qo'shig'ini","qo'shig'i","musiqa","musiqani","ijro","et","iltimos","please","play","включи","поставь","da","dan","ni","ga","menga","bitta"]);
+ return t.split(' ').filter(w=>w&&!SW.has(w)&&!/^(youtube|yutub|ютуб)/.test(w)).join(' ').trim()}
+let PL=[],pi=0;
+function loadTrack(i){if(!PL.length)return;pi=(i+PL.length)%PL.length;const v=PL[pi];
+ const o=/^https?:$/.test(location.protocol)?'&origin='+encodeURIComponent(location.origin):'';
+ $('miniFr').src='https://www.youtube.com/embed/'+v.id.videoId+'?autoplay=1&playsinline=1&controls=0&modestbranding=1&rel=0&enablejsapi=1'+o;
+ miniOn=miniPlaying=true;$('mini').style.opacity=1;$('mini').classList.remove('hidden');document.body.classList.add('mini');
+ say('🎵 '+decodeH(v.snippet.title),true,false)}
+const nextTrack=()=>loadTrack(pi+1),prevTrack=()=>loadTrack(pi-1);
+$('miniNext').onclick=nextTrack;$('miniPrev').onclick=prevTrack;
+$('miniFr').onload=()=>{try{$('miniFr').contentWindow.postMessage(JSON.stringify({event:'listening',id:1,channel:'widget'}),'*')}catch{}setTimeout(()=>{if(miniOn)miniCmd('setVolume',[S.want?20:100])},1200)};
+addEventListener('message',e=>{if(!miniOn||!/youtube\.com$/.test(String(e.origin)))return;try{const d=typeof e.data==='string'?JSON.parse(e.data):e.data;if((d.event==='onStateChange'&&d.info===0)||(d.event==='infoDelivery'&&d.info&&d.info.playerState===0))nextTrack()}catch{}});
+async function playYT(q){
+ q=(q||'').trim();
+ if(!q&&miniOn){miniPlaying=true;miniCmd('playVideo');$('mini').style.opacity=1;return say('▶ Davom etyapti.',true,false)}
+ if(!q)q=ls.jlq||"o'zbek qo'shiqlari mashhur";
+ if(!S.ytk)return say("Mini player uchun API tugmasidan YouTube kalitini kiriting.");
+ try{
+  const r=await fetch('https://www.googleapis.com/youtube/v3/search?part=snippet&type=video&videoEmbeddable=true&videoSyndicated=true&maxResults=10&q='+encodeURIComponent(q)+'&key='+encodeURIComponent(S.ytk)),j=await r.json();
+  if(j.error)throw j.error;
+  PL=(j.items||[]).filter(x=>x.id&&x.id.videoId);if(!PL.length)return say("Hech narsa topilmadi: "+q);
+  try{ls.jlq=q}catch{}
+  loadTrack(0);
+ }catch(e){say(e&&e.code===403?"YouTube kaliti ishlamadi yoki kvota tugadi.":"YouTube qidiruvi xato berdi.")}
+}
+function beep(){try{const c=new AudioContext(),o=c.createOscillator();o.connect(c.destination);o.frequency.value=880;o.start();o.stop(c.currentTime+.6)}catch{}}
+
+/* ---------- Gemini ---------- */
+const hist=(()=>{try{const a=JSON.parse(ls.jh||'[]');const r=Array.isArray(a)?a.filter(x=>x&&x.role&&x.parts&&x.parts[0]&&typeof x.parts[0].text==='string'):[];while(r.length&&r[0].role!=='user')r.shift();return r}catch{return[]}})();
+let MODELS=['gemini-2.5-flash','gemini-flash-latest','gemini-2.5-flash-lite','gemini-2.0-flash'];
+let modelsReady=null;
+function loadModels(){return modelsReady||(modelsReady=(async()=>{try{
+ const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key='+encodeURIComponent(S.key)),j=await r.json();
+ const l=(j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')&&/flash/.test(m.name)&&!/image|tts|live|audio|embed|robotics|computer|exp|thinking|vision|learnlm|gemma/.test(m.name)).map(m=>m.name.replace('models/',''));
+ const sc=n=>{const v=n.match(/(\d+(?:\.\d+)?)/);return(n.includes('latest')?1000:0)+(v?parseFloat(v[1])*10:0)-(n.includes('lite')?5:0)-(n.includes('preview')?3:0)};
+ l.sort((a,b)=>sc(b)-sc(a));if(l.length)MODELS=l.slice(0,5);
+}catch{}})())}
+async function gcall(m,body){let j;try{const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models/'+m+':generateContent?key='+encodeURIComponent(S.key),{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(body)});j=await r.json()}catch(err){throw{code:-1,message:String(err&&err.message||err)}}return j}
+const emptyErr=j=>j.error||{code:0,message:j.promptFeedback?.blockReason||j.candidates?.[0]?.finishReason||"bo'sh javob"};
+async function gem(contents,sys){
+ await loadModels();let last;
+ for(const m of MODELS){
+  for(let t=0;t<2;t++){
+   const j=await gcall(m,{systemInstruction:{parts:[{text:sys}]},contents});
+   const a=j.candidates?.[0]?.content?.parts?.map(p=>p.text||'').join('');
+   if(a){S.model=m;return a}
+   last=emptyErr(j);
+   if(isKeyErr(last))throw last;
+   if([400,404,429].includes(last.code))break;
+   if(t===0)await new Promise(z=>setTimeout(z,700));
+  }
+ }
+ throw last;
+}
+const isKeyErr=e=>e&&(e.code===401||e.code===403||(e.code===400&&/api key|api_key/i.test(String(e.message))));
+const errMsg=e=>{const c=e?.code,d=String(e?.message||'').slice(0,110);
+ return(isKeyErr(e)?"API kaliti noto'g'ri yoki ruxsat yo'q.":c===400?"So'rov rad etildi.":c===404?"Model topilmadi.":c===429?"Limit tugadi, birozdan keyin urining.":[500,503].includes(c)?"Gemini hozir band.":c===-1?"Gemini'ga ulanib bo'lmadi (tarmoq yoki blok).":"Gemini javob bermadi.")+(c!=null&&d?' ['+c+': '+d+']':'')};
+const SYS=()=>memTxt()+'Sen J.A.R.V.I.S. ovozli yordamchisan. '+(S.lang==='uz-UZ'?"Doim faqat o'zbek tilida (lotin alifbosida) javob ber, savol boshqa tilda bo'lsa ham. ":S.lang==='ru-RU'?'Отвечай по-русски. ':'Answer in English. ')+"1-3 qisqa gapda javob ber. Markdown, ro'yxat va emoji ishlatma.";
+async function gemSearch(contents){
+ await loadModels();let last;
+ for(const m of MODELS){
+  const j=await gcall(m,{systemInstruction:{parts:[{text:SYS()+" Kerak bo'lsa Google qidiruvidan foydalan va dolzarb, aniq ma'lumot ber."}]},contents,tools:[{google_search:{}}]});
+  const c=j.candidates?.[0],text=c?.content?.parts?.map(p=>p.text||'').join('');
+  if(text){S.model=m;return{text,src:(c.groundingMetadata?.groundingChunks||[]).map(x=>x.web).filter(Boolean)}}
+  last=emptyErr(j);
+  if(isKeyErr(last))throw last;
+ }
+ throw last;
+}
+function showFind(q,r){
+ $('findQ').textContent='🔎 '+q+(r&&r.via?' · '+r.via+' (zaxira)':'');$('findA').textContent=r?r.text:'Qidiryapman...';
+ const L=$('findSrc');L.textContent='';
+ (r?r.src:[]).slice(0,6).forEach(w=>{if(!/^https:\/\//.test(w.uri||''))return;const a=document.createElement('a');a.href=w.uri;a.target='_blank';a.rel='noopener noreferrer';a.className='block underline text-cyan-300 text-xs truncate';a.textContent='🔗 '+(w.title||w.uri);L.append(a)});
+ $('findG').onclick=()=>window.open('https://www.google.com/search?q='+encodeURIComponent(q),'_blank','noopener');
+ showTab('find');
+}
+let GM=null;
+async function groq(contents,sys){
+ const msgs=[{role:'system',content:sys},...contents.map(c=>({role:c.role==='model'?'assistant':'user',content:c.parts.map(p=>p.text||'').join('')}))];
+ let last;
+ for(let pass=0;pass<2;pass++){
+  for(const m of (GM||['llama-3.3-70b-versatile','llama-3.1-8b-instant'])){
+   let st,j;
+   try{const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+S.gkey},body:JSON.stringify({model:m,messages:msgs,temperature:.6,max_tokens:400})});st=r.status;j=await r.json()}
+   catch(err){throw{code:-1,message:String(err&&err.message||err)}}
+   const a=j.choices?.[0]?.message?.content;
+   if(a){S.gmodel=m;return a}
+   last={code:st,message:j.error?.message||"bo'sh javob"};
+   if([401,403].includes(st))throw last;
+  }
+  if(GM)break;
+  try{const r=await fetch('https://api.groq.com/openai/v1/models',{headers:{Authorization:'Bearer '+S.gkey}}),j=await r.json();
+   const l=(j.data||[]).map(x=>x.id).filter(id=>!/whisper|guard|tts|playai|orpheus|safeguard|embed/i.test(id));
+   const sc=id=>(/70b|120b|large|maverick|kimi/i.test(id)?2:0)+(/llama|gpt-oss|qwen|kimi/i.test(id)?1:0);
+   l.sort((a,b)=>sc(b)-sc(a));if(!l.length)break;GM=l.slice(0,3)}catch{break}
+ }
+ throw last;
+}
+async function gemOr(c,sys){if(S.key){try{return await gem(c,sys)}catch(e){if(!S.gkey)throw e}}return await groq(c,sys)}
+async function ask(q,force){
+ if(!S.key&&!S.gkey)return say('Erkin suhbat uchun API tugmasi orqali kalit kiriting.');
+ S.busy=true;ui();hist.push({role:'user',parts:[{text:q}]});
+ if(force)showFind(q,null);
+ let r,eg,gok=false;
+ if(S.key){try{r=await gemSearch(hist.slice(-11));gok=true}catch(e){eg=e;
+  if(isKeyErr(e)||e?.code===-1)fail('gem',errMsg(e));
+  else{try{r={text:await gem(hist.slice(-11),SYS()),src:[]};gok=true;eg=null}catch(e2){eg=e2;fail('gem',errMsg(e2))}}}}
+ if(!r&&S.gkey){try{r={text:await groq(hist.slice(-11),SYS()),src:[],via:'Groq'};okk('groq')}catch(e){fail('groq',errMsg(e));eg=eg||e}}
+ if(r){hist.push({role:'model',parts:[{text:r.text}]});try{ls.jh=JSON.stringify(hist.slice(-12))}catch{}
+  S.busy=false;if(gok)okk('gem');if(force||r.src.length)showFind(q,r);say(r.text);learnTick()}
+ else{hist.pop();S.busy=false;if(force)$('findA').textContent=errMsg(eg);say(errMsg(eg))}
+ S.busy=false;ui();
+}
+async function analyze(){
+ const s=$('sym').selectedOptions[0].text,i=$('iv').selectedOptions[0].text;
+ if(!S.key&&!S.gkey){$('tvBox').textContent='Tahlil uchun API kalitini kiriting.';return}
+ $('tvBox').textContent="Ma'lumot olinmoqda...";
+ try{const a=await gemOr([{role:'user',parts:[{text:`${s} (${i}) uchun umumiy texnik tahlil tushunchalari: qaysi daraja/indikatorlarga qarash kerak. Jonli narxni bilmasligingni ayt. 5 qisqa band.`}]}],SYS());
+  $('tvBox').textContent=a+'\n\n⚠ Moliyaviy maslahat emas.';}catch(e){$('tvBox').textContent=errMsg(e)}
+}
+
+/* ---------- Panels ---------- */
+let tvLoaded=false;function loadTv(){tvLoaded=true;$('tv').src=`https://s.tradingview.com/widgetembed/?symbol=${encodeURIComponent($('sym').value)}&interval=${$('iv').value}&theme=dark&style=1&locale=en&hide_side_toolbar=1&withdateranges=1`}
+document.querySelectorAll('.tab').forEach(b=>b.onclick=()=>showTab(b.dataset.p));
+$('sym').onchange=$('iv').onchange=loadTv;$('analyze').onclick=analyze;
+$('form').onsubmit=e=>{e.preventDefault();const v=$('inp').value.trim();if(!v)return;$('inp').value='';S.byVoice=false;add('u',v);handle(norm(v))};
+document.addEventListener('click',e=>{if(e.isTrusted)S.byVoice=false},true);
+$('mic').onclick=()=>setMic(!S.want);
+$('reactor').onclick=()=>S.speaking?stopSpeak():setMic(!S.want);
+['chat','tv'].forEach(x=>$(x+'Btn').onclick=()=>showTab(x));$('brainBtn').onclick=()=>showTab('sys');$('backBtn').onclick=()=>showTab('home');
+(()=>{['chatBtn','tvBtn','apiBtn','voiceBtn','brainBtn'].forEach((id,i)=>{const a=i*2*Math.PI/5,e=$(id);e.style.left=(50+44.2*Math.sin(a))+'%';e.style.top=(50-44.2*Math.cos(a))+'%'})})();
+$('voiceBtn').onclick=()=>{S.voice=!S.voice;ls.jv=S.voice?1:0;if(!S.voice)stopSpeak();ui()};
+$('wakeBtn').onclick=()=>{S.endw=!S.endw;ls.je=S.endw?1:0;S.buf=S.cur='';add('s',S.endw?'Buyruq oxirida "Jarves" desangiz, mikrofon o\'chadi.':'Jarves rejimi o\'chirildi: faqat pauzadan keyin buyruq bajariladi, mikrofon o\'chadi.');ui()};
+$('pause').value=S.pause;$('pause').onchange=()=>{S.pause=+$('pause').value;ls.jp5=S.pause};
+$('lang').value=S.lang;$('lang').onchange=()=>{S.lang=$('lang').value;ls.jl=S.lang;if(S.want){try{rec.abort()}catch{}}};
+$('apiBtn').onclick=()=>{$('key').value=S.key;$('gkey').value=S.gkey;$('ykey').value=S.ytk;$('modal').classList.remove('hidden')};
+$('kClose').onclick=()=>$('modal').classList.add('hidden');
+$('kSave').onclick=()=>{S.key=$('key').value.replace(/\s+/g,'');ls.jk=S.key;S.gkey=$('gkey').value.replace(/\s+/g,'');ls.jgk=S.gkey;S.ytk=$('ykey').value.replace(/\s+/g,'');ls.jyk=S.ytk;GM=null;modelsReady=null;S.aiFail=0;$('modal').classList.add('hidden');say('Kalit saqlandi.');runDiag(true)};
+setInterval(()=>{if(S.want&&!S.listening&&!S.speaking)startRec()},2000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.want)startRec()});
+/* ---------- Diagnostika + Aql ---------- */
+const FAIL={},DONE={},ERRS=[];let tvOk=false,lastDiag=[],nAsk=0;
+const fail=(k,m)=>{FAIL[k]=m},okk=k=>{delete FAIL[k];DONE[k]=1};
+const logErr=m=>{ERRS.push(new Date().toLocaleTimeString('en-GB')+'  '+m);if(ERRS.length>6)ERRS.shift();if(lastDiag.length)renderDiag()};
+window.addEventListener('error',e=>logErr((e.message||'xato')+(e.lineno?' (qator '+e.lineno+')':'')));
+window.addEventListener('unhandledrejection',e=>logErr('Promise: '+(e.reason?.message||e.reason||'xato')));
+$('tv').onload=()=>{if($('tv').getAttribute('src'))tvOk=true};
+const MEM=()=>{try{const a=JSON.parse(ls.jmem||'[]');return Array.isArray(a)?a:[]}catch{return[]}};
+const saveMem=a=>{ls.jmem=JSON.stringify(a.slice(-40))};
+const memTxt=()=>MEM().length?"Foydalanuvchi haqida eslab qolganlaring: "+MEM().join('; ')+". ":'';
+const ST=()=>{try{return JSON.parse(ls.jst||'{}')}catch{return{}}};
+const bump=n=>{const s=ST();s[n]=(s[n]||0)+1;ls.jst=JSON.stringify(s)};
+const ping=async()=>{try{await fetch('https://www.gstatic.com/generate_204',{mode:'no-cors',cache:'no-store'});return true}catch{return false}};
+
+const CHK=[
+ ['Mikrofon dvigateli',()=>window.__JARVIS_NATIVE_SR?[1,'Android ovoz tanish tizimi']:S.eng!=='ai'?[1,'Brauzer mikrofoni']:!S.key?[2,'AI uchun kalit kerak, brauzer mikrofoni ishlatiladi','API kalit kiriting']:FAIL.ai?[0,FAIL.ai,'Kalit va internetni tekshiring']:DONE.ai?[1,'Gemini AI mikrofon ishlayapti']:[2,'Hali sinalmagan',"Doirani bosib gapirib ko'ring"]],
+ ['Ovoz tanish',()=>!SR?[0,"Brauzer qo'llamaydi","Chrome ishlating"]:FAIL.rec?[0,'Oxirgi xato: '+FAIL.rec,"Mikrofon va internetni tekshiring"]:DONE.rec?[1,'Ishlayapti']:[2,'Hali sinalmagan','MIR ni bosib ko\'ring']],
+ ['Mikrofon ruxsati',async()=>{try{const p=await navigator.permissions.query({name:'microphone'});return p.state==='granted'?[1,'Ruxsat berilgan']:p.state==='prompt'?[2,"Hali so'ralmagan","MIR ni bosib ruxsat bering"]:[0,'Bloklangan',"Brauzer sozlamasidan ruxsat bering"]}catch{return[2,"Tekshirib bo'lmadi","MIR ni bosib ko'ring"]}}],
+ ['Xavfsiz ulanish',()=>isSecureContext?[1,'HTTPS/localhost']:[0,'HTTPS emas','Mikrofon faqat HTTPS da ishlaydi']],
+ ['Internet',async()=>await ping()?[1,'Ulangan']:[0,"Internet yo'q","Wi-Fi yoki mobil tarmoqni tekshiring"]],
+ ['Ovoz chiqarish',()=>window.speechSynthesis||window.Audio?[1,'Ovoz tizimi mavjud']:[0,"Ovoz tizimi topilmadi"]],
+ ["Gapirish (o'zbek)",()=>FAIL.tts?[0,FAIL.tts,'Internetni tekshiring, zaxira ovoz ishlatiladi']:DONE.tts?[1,'Google ovozi ishlayapti']:hasUz()?[1,"Ichki o'zbek ovozi bor"]:[2,'Hali sinalmagan',"Biror javob eshittirib ko'ring"]],
+ ['Gemini (aql)',async(live)=>{if(!S.key)return[2,'Kalit kiritilmagan','API tugmasidan kalit kiriting'];if(!live)return FAIL.gem?[0,FAIL.gem,'QAYTA tugmasi bilan qayta tekshiring']:DONE.gem?[1,'Ishlayapti'+(S.model?' ('+S.model+')':'')]:[2,'Hali sinalmagan','QAYTA tugmasini bosing'];try{await gem([{role:'user',parts:[{text:'ok'}]}],'Faqat "ok" deb javob ber.');okk('gem');return[1,'Javob keldi'+(S.model?' ('+S.model+')':'')]}catch(e){const m=errMsg(e);fail('gem',m);return[0,m,'Kalitni tekshiring yoki keyinroq urining']}}],
+ ['Groq (zaxira)',async(live)=>{if(!S.gkey)return[2,'Kalit kiritilmagan (ixtiyoriy)','API tugmasi → Groq kaliti'];if(!live)return FAIL.groq?[0,FAIL.groq,'QAYTA tugmasi bilan qayta tekshiring']:DONE.groq?[1,'Ishlayapti'+(S.gmodel?' ('+S.gmodel+')':'')]:[2,'Hali sinalmagan','QAYTA tugmasini bosing'];try{await groq([{role:'user',parts:[{text:'ok'}]}],'Faqat "ok" deb javob ber.');okk('groq');return[1,'Ishlayapti'+(S.gmodel?' ('+S.gmodel+')':'')]}catch(e){const m=errMsg(e);fail('groq',m);return[0,m,'Groq kalitini tekshiring']}}],
+ ['TradingView',()=>tvOk?[1,'Yuklandi']:[2,'Hali ochilmagan','TRADINGVIEW tabini oching, shunda yuklanadi']],
+ ['Xotira (saqlash)',()=>{try{ls.jt='1';ls.removeItem('jt');return[1,'Ishlayapti']}catch{return[0,'Brauzer saqlashga ruxsat bermayapti',"Maxfiy rejimdan chiqing"]}}],
+ ['Tebranish',()=>navigator.vibrate?[1,'Mavjud']:[2,"Qo'llanmaydi",'Muhim emas']],
+ ['Android ilovalari',()=>[2,"Ilova o'rnatilganini oldindan bilib bo'lmaydi",/Android/i.test(navigator.userAgent)?"Bosganda ochilmasa, ilova o'rnatilmagan":'Bu Android emas, intent ishlamaydi']]
+];
+async function runDiag(live){
+ $('sysHead').textContent='🔍 Tekshiryapman...';$('sysEmo').textContent='🔍';
+ const res=[];
+ for(const [n,f] of CHK){let r;try{r=await f(live)}catch(e){r=[0,String(e?.message||e),'']}res.push([n,...r])}
+ lastDiag=res;renderDiag();return res;
+}
+function mood(res){
+ const bad=res.filter(r=>r[1]===0).length,w=res.filter(r=>r[1]===2).length;
+ return bad>2?['😫',bad+' ta narsa ishlamayapti, janob!','bad']:bad?['😟',bad+' ta narsa ishlamayapti.','bad']:w?['🤔','Ishlayapti, lekin '+w+' ta narsa tekshirilmagan.','warn']:['😎',"Hammasi a'lo ishlayapti, janob!",'']
+}
+function renderDiag(){
+ if(!lastDiag.length)return;const res=lastDiag,[e,t,c]=mood(res);
+ $('sysEmo').textContent=e;$('mood').textContent=e;$('sysHead').textContent=t;
+ $('sysSub').textContent=res.filter(r=>r[1]===1).length+' ishlayapti · '+res.filter(r=>r[1]===0).length+' ishlamayapti · '+res.filter(r=>r[1]===2).length+' noaniq';
+ $('reactor').classList.toggle('bad',c==='bad');$('brainBtn').classList.toggle('bad',c==='bad');$('reactor').classList.toggle('warn',c==='warn');
+ const L=$('sysList');L.textContent='';
+ [...res].sort((a,b)=>({0:0,2:1,1:2}[a[1]])-({0:0,2:1,1:2}[b[1]])).forEach(([n,s,d,f])=>{
+  const r=document.createElement('div');r.className='rounded-xl border p-2.5 text-xs '+(s===1?'border-emerald-400/30 bg-emerald-500/5':s===0?'border-rose-400/50 bg-rose-500/10':'border-amber-400/40 bg-amber-500/5');
+  const a=document.createElement('div');a.className='font-semibold';a.textContent=(s===1?'✅ ':s===0?'❌ ':'⚠️ ')+n;
+  const b=document.createElement('div');b.className='m opacity-80';b.textContent=d||'';r.append(a,b);
+  if(s!==1&&f){const x=document.createElement('div');x.className='m text-cyan-300';x.textContent='→ '+f;r.append(x)}
+  L.append(r)});
+ const m=MEM(),st=Object.entries(ST()).sort((a,b)=>b[1]-a[1]).slice(0,4);
+ $('brain').textContent='Eslab qolganlarim ('+m.length+'):\n'+(m.length?m.map(x=>'• '+x).join('\n'):'— hali hech narsa. "Eslab qol ..." deng, yoki suhbatdan o\'zim o\'rganaman.')+
+  '\n\nEng ko\'p ishlatilgan ilovalar:\n'+(st.length?st.map(x=>x[0]+': '+x[1]).join(', '):'—');
+ $('brain').textContent+='\n\nSuhbat xotirasi: '+CH().length+' xabar saqlangan.';$('errLog').textContent=ERRS.length?ERRS.join('\n'):'Xato yo\'q.';
+}
+function learnTick(){if(++nAsk%5===0)learn(true)}
+async function learn(manual){
+ if((!S.key&&!S.gkey)||hist.length<2){if(manual===true||manual instanceof Event)add('s',"O'rganish uchun avval suhbat va API kalit kerak.");return}
+ try{
+  const txt=hist.slice(-10).map(h=>(h.role==='user'?'Foydalanuvchi: ':'Jarvis: ')+h.parts[0].text).join('\n');
+  const a=await gemOr([{role:'user',parts:[{text:'Mana suhbat:\n'+txt+'\nFoydalanuvchi haqida doimiy foydali faktlarni (ism, qiziqish, odat, maqsad) 0-3 ta qisqa band qilib JSON massiv (["..."]) ko\'rinishida ber. Yangi narsa bo\'lmasa []. Faqat JSON.'}]}],'Sen faqat JSON qaytarasan.');
+  const arr=JSON.parse(a.replace(/```json|```/g,'').trim()),mem=MEM();
+  const nw=(Array.isArray(arr)?arr:[]).filter(x=>typeof x==='string'&&x.length<120&&!mem.includes(x));
+  if(nw.length){saveMem(mem.concat(nw));renderDiag();add('s',"🧠 Yangi narsa o'rgandim: "+nw.join('; '))}
+  else if(manual)add('s',"🧠 Yangi o'rganadigan narsa topmadim.");
+ }catch{if(manual)add('s',"🧠 O'rganib bo'lmadi, keyinroq urinib ko'ring.")}
+}
+async function startup(){
+ const res=await runDiag(),[e,t]=mood(res);
+ add('s',e+' '+t);
+ const bad=res.filter(r=>r[1]===0).map(r=>r[0]);
+ if(bad.length){add('s','❌ Ishlamayotgani: '+bad.join(', '));showTab('sys')}
+}
+$('diagBtn').onclick=runDiag;
+$('learnBtn').onclick=()=>learn(true);
+$('memClr').onclick=()=>{saveMem([]);renderDiag();add('s','Xotira tozalandi.')};
+
+/* ---------- AI mikrofon (Gemini nutq tanish) ---------- */
+let AIs=null;
+function stopAI(){const st=AIs;AIs=null;if(!st)return;st.dead=true;
+ try{st.proc.disconnect();st.src.disconnect()}catch{}
+ try{st.stream.getTracks().forEach(t=>t.stop())}catch{}
+ try{st.ctx.close()}catch{}
+ S.listening=false;ui()}
+function toWav(chunks,rate){
+ const len=chunks.reduce((a,c)=>a+c.length,0),buf=new Float32Array(len);let o=0;for(const c of chunks){buf.set(c,o);o+=c.length}
+ const r=rate/16000,n=Math.floor(len/r),pcm=new Int16Array(n);
+ for(let i=0;i<n;i++){const a=Math.floor(i*r),b=Math.max(a+1,Math.min(len,Math.floor((i+1)*r)));let s=0;for(let j=a;j<b;j++)s+=buf[j];s/=(b-a);pcm[i]=Math.max(-1,Math.min(1,s))*32767}
+ const h=new DataView(new ArrayBuffer(44)),w=(p,t)=>{for(let i=0;i<t.length;i++)h.setUint8(p+i,t.charCodeAt(i))};
+ w(0,'RIFF');h.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');h.setUint32(16,16,true);h.setUint16(20,1,true);h.setUint16(22,1,true);h.setUint32(24,16000,true);h.setUint32(28,32000,true);h.setUint16(32,2,true);h.setUint16(34,16,true);w(36,'data');h.setUint32(40,n*2,true);
+ const u=new Uint8Array(44+n*2);u.set(new Uint8Array(h.buffer),0);u.set(new Uint8Array(pcm.buffer),44);
+ let bin='';for(let i=0;i<u.length;i+=0x8000)bin+=String.fromCharCode.apply(null,u.subarray(i,i+0x8000));
+ return btoa(bin);
+}
+const aiPrompt=()=>"Bu audio yozuvni so'zma-so'z matnga aylantir. Til: "+(S.lang==='uz-UZ'?"o'zbek (lotin alifbosi)":S.lang==='ru-RU'?'rus':'ingliz')+". Gap oxirida \"Jarvis\" so'zi bo'lishi mumkin, uni \"Jarvis\" deb yoz. Ko'p uchraydigan so'zlar: YouTube, Instagram, Yandex Go, OLX, Google Maps, MetaTrader, Samsung Notes, taymer, budilnik, bitcoin, tahlil, qo'shiq, musiqa, keyingi, oldingi, Jarvis. Faqat aytilgan matnni qaytar, izoh yozma. Aniq nutq bo'lmasa yoki tushunib bo'lmasa, aynan --- deb javob ber.";
+function armTimer(){clearTimeout(S.pt);if(S.buf)S.pt=setTimeout(submit,armDelay())}
+async function aiSeg(chunks,rate){
+ const wav=toWav(chunks,rate);$('live').textContent=(S.buf?S.buf+' ':'')+'🎙 …';
+ try{
+  const a=await gem([{role:'user',parts:[{inline_data:{mime_type:'audio/wav',data:wav}},{text:aiPrompt()}]}],"Sen nutqni matnga aylantiruvchi tizimsan. Faqat aytilgan matnni qaytarasan.");
+  S.aiFail=0;okk('ai');
+  const txt=a.trim().replace(/^["«]+|["»]+$/g,'').trim();
+  if(!txt||/^-{2,}$/.test(txt)){$('live').textContent=S.buf;armTimer();return}
+  S.buf=(S.buf+' '+txt).trim();S.cur='';$('live').textContent=S.buf;
+  if(tryEnd())return;armTimer();
+ }catch(e){
+  fail('ai',errMsg(e));$('live').textContent=S.buf;
+  if(++S.aiFail>=2){S.eng='web';ls.jeng='web';stopAI();ui();note("AI mikrofon ishlamadi. Brauzer mikrofoniga o'tdim.");startRec()}
+  else note(errMsg(e));
+ }
+}
+async function startAI(){
+ if(!S.want||S.speaking)return;
+ if(AIs){try{AIs.ctx.resume&&AIs.ctx.resume()}catch{}return}
+ try{
+  const stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true,channelCount:1}});
+  if(!S.want||AIs){stream.getTracks().forEach(t=>t.stop());return}
+  const ctx=new(window.AudioContext||window.webkitAudioContext)(),src=ctx.createMediaStreamSource(stream),proc=ctx.createScriptProcessor(4096,1,1);
+  const st=AIs={stream,ctx,src,proc,pre:[],chunks:[],voiced:false,last:0,t0:0,noise:.006,dead:false};
+  proc.onaudioprocess=e=>{
+   if(st.dead)return;
+   if(S.speaking||Date.now()<(S.muteUntil||0)){st.voiced=false;st.pre=[];st.chunks=[];return}
+   const d=e.inputBuffer.getChannelData(0);let sum=0;for(let i=0;i<d.length;i++)sum+=d[i]*d[i];
+   const rms=Math.sqrt(sum/d.length),now=Date.now(),th=Math.max(.008,st.noise*2.8)*(miniOn&&miniPlaying?1.6:1);
+   if(!st.voiced){
+    st.pre.push(new Float32Array(d));if(st.pre.length>8)st.pre.shift();
+    if(rms>th){st.voiced=true;st.chunks=st.pre.slice();st.last=st.t0=now;S.lastVoice=now;clearTimeout(S.pt)}else st.noise=st.noise*.96+rms*.04;
+   }else{
+    st.chunks.push(new Float32Array(d));if(rms>th){st.last=S.lastVoice=now}
+    if(now-st.last>1100||now-st.t0>20000){
+     const ch=st.chunks,rate=ctx.sampleRate,dur=ch.length*4096/rate;
+     st.voiced=false;st.pre=[];st.chunks=[];
+     if(dur>.4)aiSeg(ch,rate);else armTimer();
+    }
+   }
+  };
+  src.connect(proc);proc.connect(ctx.destination);try{ctx.resume()}catch{}
+  S.listening=true;okk('mic');ui();
+ }catch(e){
+  fail('mic',e.name==='NotAllowedError'?'ruxsat berilmagan':String(e.message||e));
+  S.want=false;stopAI();note('Mikrofon ruxsati berilmagan yoki mikrofon band (HTTPS va ruxsat kerak).');ui();
+ }
+}
+$('engBtn').onclick=()=>{S.eng=S.eng==='ai'?'web':'ai';ls.jeng=S.eng;S.aiFail=0;stopAI();try{rec&&rec.abort()}catch{}ui();add('s',S.eng==='ai'?(S.key?"AI mikrofon yoqildi (Gemini, o'zbekchani yaxshi taniydi).":"AI mikrofon uchun API kalit kerak. Hozircha brauzer mikrofoni ishlaydi."):"Brauzer mikrofoni yoqildi.");if(S.want)setTimeout(startRec,200)};
+
+/* ---------- Suhbat xotirasi ---------- */
+const CH=()=>{try{const a=JSON.parse(ls.jchat||'[]');return Array.isArray(a)?a:[]}catch{return[]}};
+function saveCh(c,t){if(c==='s')return;const a=CH();a.push({c,t:String(t).slice(0,1000)});try{ls.jchat=JSON.stringify(a.slice(-100))}catch{}}
+{const old=CH();old.forEach(m=>{const d=document.createElement('div');d.className='msg '+(m.c==='u'?'u':'a');d.textContent=String(m.t);$('chat').append(d)});
+ if(old.length){const d=document.createElement('div');d.className='msg s';d.textContent='— oldingi suhbat yuqorida —';$('chat').append(d)}$('chat').scrollTop=1e9}
+$('chatClr').onclick=()=>{try{ls.removeItem('jchat');ls.removeItem('jh')}catch{}hist.length=0;$('chat').textContent='';add('s','Chat tozalandi.');renderDiag()};
+ui();startup();
+add('s','Markazdagi doirani bosing (mikrofon), buyruq ayting va oxirida "Jarves" deng. Shunda buyruq bajariladi va mikrofon o\'zi o\'chadi. Yoki pauza (5 soniya) kuting, buyruq o\'zi bajariladi. Qayta yoqish uchun doirani bosing.');
+add('s','Masalan: "YouTube\'da lofi qidir", "bitcoin 4 soat tahlil", "5 daqiqa taymer", "soat necha".');
+</script></body></html>
