@@ -146,7 +146,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         r.setRecognitionListener(object : RecognitionListener {
             override fun onReadyForSpeech(params: Bundle?) = js("window.__jarvisSpeechEvent('start','')")
             override fun onBeginningOfSpeech() {}
-            override fun onRmsChanged(rmsdB: Float) {}
+            override fun onRmsChanged(rmsdB: Float) { js("if(window.__jarvisRms)window.__jarvisRms($rmsdB)") }
             override fun onBufferReceived(buffer: ByteArray?) {}
             override fun onEndOfSpeech() {}
             override fun onError(error: Int) {

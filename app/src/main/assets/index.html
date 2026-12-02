@@ -45,7 +45,6 @@ input:focus,select:focus{outline:0;border-color:#22d3ee}
 .orb:active{transform:translate(-50%,-50%) scale(.92)}
 .orb.off{opacity:.45;filter:grayscale(1)}
 .orb.bad{border-color:#f43f5e;box-shadow:0 0 20px rgba(244,63,94,.8)}
-@media(prefers-reduced-motion:reduce){.sp,.core{animation:none}}
 #mini{position:fixed;left:50%;margin-left:-46px;bottom:calc(env(safe-area-inset-bottom,0px) + 12px);z-index:40;width:92px;height:92px}
 #miniC{position:relative;width:92px;height:92px;border-radius:50%;overflow:hidden;border:2px solid #22d3ee;background:#000;box-shadow:0 0 18px rgba(34,211,238,.6)}
 #miniFr{position:absolute;left:50%;top:50%;width:356px;height:200px;border:0;transform:translate(-50%,-50%) scale(.46);pointer-events:none}
@@ -64,7 +63,7 @@ body.mini .sp,body.mini .core{animation:none!important}
 #miniC{width:164px;height:92px;border-radius:12px;clip-path:none;-webkit-clip-path:none}
 #miniX{right:auto;left:calc(50% + 66px);top:-12px}
 
-</style></head>
+</style><style>#hud{transition:transform .1s linear}body.lis #hud{transform:scale(calc(1 + var(--lv,0)*.1))}body.lis #hud .ring{filter:drop-shadow(0 0 calc(6px + var(--lv,0)*24px) #22d3ee)}body.lis #hud .sp{animation-duration:7s!important}body.spk #hud .sp{animation-duration:3.5s!important}body.spk #hud .ring{filter:drop-shadow(0 0 16px #f59e0b)}body.lis #hud .core,body.spk #hud .core{animation:act2 .6s ease-in-out infinite!important}</style></head>
 <body class="p-3 sm:p-5 flex flex-col items-center">
 <div class="w-full max-w-5xl flex flex-col gap-3">
 <main id="home" class="flex flex-col items-center gap-3">
@@ -264,6 +263,8 @@ if(t&&t.length<raw.length*2+20)return t;
 }catch(e){}}
 return raw}
 async function onSpeech(raw){S.byVoice=true;const t=await fixSpeech(raw);add('u',t);handle(norm(t))}
+window.__jarvisRms=function(v){try{document.documentElement.style.setProperty('--lv',Math.max(0,Math.min(1,(v+2)/12)))}catch(e){}};
+setInterval(function(){try{document.body.classList.toggle('lis',!!S.listening);document.body.classList.toggle('spk',!!S.speaking)}catch(e){}},120);
 const WXRE=/ob[\s-]*havo|harorat|temperatura|погода|weather/i;
 const WXC={toshkent:[41.31,69.28],jizzax:[40.12,67.84],zomin:[39.96,68.40],samarqand:[39.65,66.96],buxoro:[39.77,64.43],qarshi:[38.86,65.79],namangan:[41.00,71.67],andijon:[40.78,72.34],navoiy:[40.08,65.38],nukus:[42.45,59.61],termiz:[37.22,67.28],urganch:[41.55,60.63],guliston:[40.49,68.78],fargona:[40.38,71.78],qoqon:[40.53,70.94],xiva:[41.38,60.36]};
 function WXD(c){if(c===0)return "ochiq osmon";if(c<=2)return "qisman bulutli";if(c===3)return "bulutli";if(c<=48)return "tumanli";if(c<=57)return "mayda yomg'ir";if(c<=67)return "yomg'ir";if(c<=77)return "qor";if(c<=82)return "jala";if(c<=86)return "qor jala";return "momaqaldiroq"}
