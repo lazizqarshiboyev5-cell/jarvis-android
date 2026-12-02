@@ -243,9 +243,9 @@ function tryEnd(){
  const cmd=full.replace(ANYW,' ').replace(/\s+/g,' ').trim();
  S.buf='';S.cur='';clearTimeout(S.pt);$('live').textContent='';
  if(!cmd)return false;
- setMic(false);S.byVoice=true;add('u',cmd);handle(cmd);return true;
+ S.byVoice=true;add('u',cmd);handle(cmd);return true;
 }
-function submit(){const t=S.buf;S.buf='';S.cur='';$('live').textContent='';if(!t)return;try{rec.abort()}catch{}setMic(false);onSpeech(t)}
+function submit(){const t=S.buf;S.buf='';S.cur='';$('live').textContent='';if(!t)return;try{rec.abort()}catch{}onSpeech(t)}
 function setMic(on){S.want=on;clearTimeout(S.idle);if(miniOn)miniCmd('setVolume',[on?20:100]);
  if(on){
   if(typeof AndroidAPI!=='undefined'&&AndroidAPI.hasPermission&&!AndroidAPI.hasPermission('android.permission.RECORD_AUDIO')){
@@ -253,7 +253,7 @@ function setMic(on){S.want=on;clearTimeout(S.idle);if(miniOn)miniCmd('setVolume'
    AndroidAPI.requestPermission('android.permission.RECORD_AUDIO','jarvis-mic');ui();return;
   }
   S.micOn=Date.now();try{navigator.vibrate&&navigator.vibrate(40)}catch{}startRec();
-  S.idle=setTimeout(()=>{if(S.want&&!S.buf&&(S.lastVoice||0)<S.micOn){setMic(false);note("Mikrofon o'chdi: gap eshitilmadi. Qayta yoqish uchun doirani bosing.")}},6000)}
+  S.idle=setTimeout(()=>{if(false){setMic(false);note("Mikrofon o'chdi: gap eshitilmadi. Qayta yoqish uchun doirani bosing.")}},6000)}
  else{try{rec&&rec.abort()}catch{}stopAI()}
  ui()}
 function onSpeech(raw){S.byVoice=true;add('u',raw);handle(norm(raw))}
