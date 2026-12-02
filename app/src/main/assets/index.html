@@ -91,7 +91,7 @@ body.mini .sp,body.mini .core{animation:none!important}
   <button id="brainBtn" class="orb" title="Tizim va aql" aria-label="Tizim">🧠</button>
  </div>
  <div id="live" class="m text-xs text-cyan-300/80 min-h-[1.2rem] text-center px-4 max-w-md"></div>
- <div id="hudMsg" class="text-sm text-center px-4 max-w-md min-h-[3rem] max-h-32 overflow-y-auto text-sky-50"></div>
+ <div id="hudMsg" class="text-sm text-left px-4 max-w-md min-h-[3rem] max-h-56 overflow-y-auto text-sky-50" style="pointer-events:auto;touch-action:pan-y;-webkit-overflow-scrolling:touch;"></div>
  <div class="flex flex-wrap justify-center items-center gap-2">
   <select id="lang" class="!py-2 text-xs"><option value="uz-UZ">UZ</option><option value="ru-RU">RU</option><option value="en-US">EN</option></select>
   <select id="pause" class="!py-2 text-xs" title="Tinglash pauzasi"><option value="1500">⏱ 1.5s</option><option value="3000">⏱ 3s</option><option value="5000">⏱ 5s</option><option value="8000">⏱ 8s</option></select>
@@ -369,7 +369,7 @@ function beep(){try{const c=new AudioContext(),o=c.createOscillator();o.connect(
 
 /* ---------- Gemini ---------- */
 const hist=(()=>{try{const a=JSON.parse(ls.jh||'[]');const r=Array.isArray(a)?a.filter(x=>x&&x.role&&x.parts&&x.parts[0]&&typeof x.parts[0].text==='string'):[];while(r.length&&r[0].role!=='user')r.shift();return r}catch{return[]}})();
-let MODELS=['gemini-2.5-flash','gemini-flash-latest','gemini-2.5-flash-lite','gemini-2.0-flash'];
+let MODELS=['gemini-2.5-flash-lite','gemini-2.5-flash','gemini-flash-latest','gemini-2.0-flash'];
 let modelsReady=null;
 function loadModels(){return modelsReady||(modelsReady=(async()=>{try{
  const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200&key='+encodeURIComponent(S.key)),j=await r.json();
@@ -423,7 +423,7 @@ async function groq(contents,sys){
  for(let pass=0;pass<2;pass++){
   for(const m of (GM||['llama-3.3-70b-versatile','llama-3.1-8b-instant'])){
    let st,j;
-   try{const r=await fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+S.gkey},body:JSON.stringify({model:m,messages:msgs,temperature:.6,max_tokens:400})});st=r.status;j=await r.json()}
+   try{const r=await Promise.reject(new Error('groq_disabled'))||fetch('https://api.groq.com/openai/v1/chat/completions',{method:'POST',headers:{'Content-Type':'application/json','Authorization':'Bearer '+S.gkey},body:JSON.stringify({model:m,messages:msgs,temperature:.6,max_tokens:2048})});st=r.status;j=await r.json()}
    catch(err){throw{code:-1,message:String(err&&err.message||err)}}
    const a=j.choices?.[0]?.message?.content;
    if(a){S.gmodel=m;return a}
@@ -431,7 +431,7 @@ async function groq(contents,sys){
    if([401,403].includes(st))throw last;
   }
   if(GM)break;
-  try{const r=await fetch('https://api.groq.com/openai/v1/models',{headers:{Authorization:'Bearer '+S.gkey}}),j=await r.json();
+  try{const r=await Promise.reject(new Error('groq_disabled'))||fetch('https://api.groq.com/openai/v1/models',{headers:{Authorization:'Bearer '+S.gkey}}),j=await r.json();
    const l=(j.data||[]).map(x=>x.id).filter(id=>!/whisper|guard|tts|playai|orpheus|safeguard|embed/i.test(id));
    const sc=id=>(/70b|120b|large|maverick|kimi/i.test(id)?2:0)+(/llama|gpt-oss|qwen|kimi/i.test(id)?1:0);
    l.sort((a,b)=>sc(b)-sc(a));if(!l.length)break;GM=l.slice(0,3)}catch{break}
@@ -544,7 +544,6 @@ async function learn(manual){
   const a=await gemOr([{role:'user',parts:[{text:'Mana suhbat:\n'+txt+'\nFoydalanuvchi haqida doimiy foydali faktlarni (ism, qiziqish, odat, maqsad) 0-3 ta qisqa band qilib JSON massiv (["..."]) ko\'rinishida ber. Yangi narsa bo\'lmasa []. Faqat JSON.'}]}],'Sen faqat JSON qaytarasan.');
   const arr=JSON.parse(a.replace(/```json|```/g,'').trim()),mem=MEM();
   const nw=(Array.isArray(arr)?arr:[]).filter(x=>typeof x==='string'&&x.length<120&&!mem.includes(x));
-  if(nw.length){saveMem(mem.concat(nw));renderDiag();add('s',"🧠 Yangi narsa o'rgandim: "+nw.join('; '))}
   else if(manual)add('s',"🧠 Yangi o'rganadigan narsa topmadim.");
  }catch{if(manual)add('s',"🧠 O'rganib bo'lmadi, keyinroq urinib ko'ring.")}
 }
