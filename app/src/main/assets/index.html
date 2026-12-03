@@ -91,7 +91,7 @@ body.mini .sp,body.mini .core{animation:none!important}
   <button id="brainBtn" class="orb" title="Tizim va aql" aria-label="Tizim">🧠</button>
  </div>
  <div id="live" class="m text-xs text-cyan-300/80 min-h-[1.2rem] text-center px-4 max-w-md"></div>
- <div id="hudMsg" class="text-sm text-left px-4 pb-8 max-w-md min-h-[4rem] max-h-72 overflow-y-auto text-sky-50" style="touch-action:pan-y;-webkit-overflow-scrolling:touch;"></div>
+ <div id="hudMsg" class="text-sm text-center px-4 max-w-md min-h-[3rem] max-h-32 overflow-y-auto text-sky-50"></div>
  <div class="flex flex-wrap justify-center items-center gap-2">
   <select id="lang" class="!py-2 text-xs"><option value="uz-UZ">UZ</option><option value="ru-RU">RU</option><option value="en-US">EN</option></select>
   <select id="pause" class="!py-2 text-xs" title="Tinglash pauzasi"><option value="1500">⏱ 1.5s</option><option value="3000">⏱ 3s</option><option value="5000">⏱ 5s</option><option value="8000">⏱ 8s</option></select>
@@ -634,65 +634,4 @@ $('chatClr').onclick=()=>{try{ls.removeItem('jchat');ls.removeItem('jh')}catch{}
 ui();startup();
 add('s','Markazdagi doirani bosing (mikrofon), buyruq ayting va oxirida "Jarves" deng. Shunda buyruq bajariladi va mikrofon o\'zi o\'chadi. Yoki pauza (5 soniya) kuting, buyruq o\'zi bajariladi. Qayta yoqish uchun doirani bosing.');
 add('s','Masalan: "YouTube\'da lofi qidir", "bitcoin 4 soat tahlil", "5 daqiqa taymer", "soat necha".');
-<div id="mt5Box" style="position:fixed;left:12px;right:12px;bottom:76px;z-index:40;display:none;background:rgba(7,16,33,0.96);border:1px solid rgba(56,189,248,0.45);border-radius:14px;padding:10px;color:#e0f2fe;font-size:12px;">
-<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;"><b>MT5 / Toshkent / Yangiliklar</b><button onclick="document.getElementById('mt5Box').style.display='none'" style="background:#1e293b;color:#fff;border:none;border-radius:6px;padding:2px 8px;">Yopish</button></div>
-<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
-<input id="mt5Login" placeholder="MT5 Login" style="flex:1;min-width:85px;background:#0f172a;color:#fff;border:1px solid #334155;border-radius:6px;padding:4px 6px;">
-<input id="mt5Server" placeholder="Server (mas: MetaQuotes-Demo)" style="flex:1.4;min-width:120px;background:#0f172a;color:#fff;border:1px solid #334155;border-radius:6px;padding:4px 6px;">
-<button onclick="saveMt5Cfg()" style="background:#0284c7;color:#fff;border:none;border-radius:6px;padding:4px 8px;">Saqlash</button>
-</div>
-<div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:6px;">
-<button onclick="fetchTashkentWeather()" style="background:#0369a1;color:#fff;border:none;border-radius:6px;padding:4px 8px;">Toshkent ob-havo</button>
-<button onclick="fetchOpenNews()" style="background:#0369a1;color:#fff;border:none;border-radius:6px;padding:4px 8px;">Daryo va yangiliklar</button>
-<button onclick="checkMt5Status()" style="background:#0369a1;color:#fff;border:none;border-radius:6px;padding:4px 8px;">MT5 holat</button>
-</div>
-<div id="jarvisFeedOut" style="max-height:140px;overflow-y:auto;touch-action:pan-y;background:#020617;border-radius:8px;padding:6px;white-space:pre-line;">Tayyor. MT5 login/server kiriting yoki tugmalarni bosing.</div>
-</div>
-<button id="mt5QuickBtn" onclick="var b=document.getElementById('mt5Box');b.style.display=(b.style.display==='none'?'block':'none');" style="position:fixed;right:14px;bottom:136px;z-index:39;background:rgba(2,132,199,0.88);color:#fff;border:1px solid #7dd3fc;border-radius:999px;padding:5px 10px;font-size:11px;">MT5 / Live</button>
-<script>
-(function(){
-var l=document.getElementById('mt5Login'),sv=document.getElementById('mt5Server');
-if(l)l.value=localStorage.getItem('mt5_login')||'';
-if(sv)sv.value=localStorage.getItem('mt5_server')||'';
-})();
-function saveMt5Cfg(){
-var l=(document.getElementById('mt5Login').value||'').trim(),sv=(document.getElementById('mt5Server').value||'').trim();
-localStorage.setItem('mt5_login',l);localStorage.setItem('mt5_server',sv);
-document.getElementById('jarvisFeedOut').innerText='MT5 saqlandi: Login='+(l||'-')+' | Server='+(sv||'-')+'. Eslatma: MT5 hisob parolini brauzer/WebViewda saqlamang; real savdo/balans uchun MetaApi yoki shaxsiy webhook/API manzilini keyin ulaymiz.';
-}
-async function fetchTashkentWeather(){
-var out=document.getElementById('jarvisFeedOut');out.innerText='Toshkent ob-havosi yuklanmoqda...';
-try{
-var r=await fetch('https://api.open-meteo.com/v1/forecast?latitude=41.2995&longitude=69.2401&current=temperature_2m,relative_humidity_2m,weather_code,wind_speed_10m&daily=precipitation_probability_max,temperature_2m_max,temperature_2m_min&timezone=Asia%2FTashkent');
-var d=await r.json(),c=d.current||{},dl=d.daily||{};
-var code=c.weather_code;var holat=(code>=61&&code<=67)||(code>=80&&code<=82)?'Yomg'ir':((code>=71&&code<=77)||(code>=85&&code<=86)?'Qor':(code>=95?'Momaqaldiroq':'Quruq / Bulutli'));
-out.innerText='Toshkent ob-havosi ('+(c.time||'')+'):
-Holat: '+holat+' (kod:'+code+')
-Harorat: '+(c.temperature_2m??'-')+'°C | Namlik: '+(c.relative_humidity_2m??'-')+'% | Shamol: '+(c.wind_speed_10m??'-')+' km/s
-Bugun yog'ingarchilik ehtimoli: '+((dl.precipitation_probability_max&&dl.precipitation_probability_max[0])??'-')+'% (Min/Max: '+((dl.temperature_2m_min&&dl.temperature_2m_min[0])??'-')+'° / '+((dl.temperature_2m_max&&dl.temperature_2m_max[0])??'-')+'°)';
-}catch(e){out.innerText='Ob-havo olishda xato: '+e.message;}
-}
-async function fetchOpenNews(){
-var out=document.getElementById('jarvisFeedOut');out.innerText='Daryo va ochiq manba yangiliklar yuklanmoqda...';
-var feeds=['https://daryo.uz/feed/','https://feeds.bbci.co.uk/news/world/rss.xml'];
-var lines=[];
-for(var i=0;i<feeds.length;i++){
-try{
-var api='https://api.rss2json.com/v1/api.json?rss_url='+encodeURIComponent(feeds[i]);
-var r=await fetch(api);var j=await r.json();var items=(j.items||[]).slice(0,3);
-for(var k=0;k<items.length;k++){lines.push('['+(j.feed&&j.feed.title?j.feed.title:feeds[i])+'] '+(items[k].title||''));}
-}catch(e){lines.push('[Manba xatosi: '+feeds[i]+'] '+e.message);}
-}
-out.innerText=lines.length?lines.join('
-
-'):'Yangilik topilmadi.';
-}
-function checkMt5Status(){
-var l=localStorage.getItem('mt5_login')||'',sv=localStorage.getItem('mt5_server')||'';
-document.getElementById('jarvisFeedOut').innerText='MT5 holati:
-Login: '+(l||'kiritilmagan')+'
-Server: '+(sv||'kiritilmagan')+'
-Ulanish rejimi: Konfiguratsiya tayyor (jonli balans/orderlar uchun MetaApi token yoki broker bridge URL kerak).';
-}
-</script>
 </script><script src="jarvis_globe.js"></script></body></html>
