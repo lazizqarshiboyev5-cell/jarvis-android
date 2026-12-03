@@ -177,6 +177,20 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         @android.webkit.JavascriptInterface fun startListening(language: String) { runOnUiThread { startRecognition(language) } }
         @android.webkit.JavascriptInterface fun stopListening() { runOnUiThread { recognizer?.cancel(); js("window.__jarvisSpeechEvent('end','')") } }
         @android.webkit.JavascriptInterface fun stopSpeaking() { runOnUiThread { tts?.stop() } }
+        @android.webkit.JavascriptInterface fun runTermux(cmd: String) {
+            val allowed = setOf("termux-battery-status", "termux-wifi-connectioninfo", "date", "uptime")
+            if (cmd !in allowed) return
+            try {
+                val i = Intent("com.termux.RUN_COMMAND").apply {
+                    setClassName("com.termux", "com.termux.app.RunCommandService")
+                    putExtra("com.termux.RUN_COMMAND_PATH", "/data/data/com.termux/files/usr/bin/bash")
+                    putExtra("com.termux.RUN_COMMAND_ARGUMENTS", arrayOf("-c", cmd))
+                    putExtra("com.termux.RUN_COMMAND_WORKDIR", "/data/data/com.termux/files/home")
+                    putExtra("com.termux.RUN_COMMAND_BACKGROUND", true)
+                }
+                this@MainActivity.startService(i)
+            } catch (e: Exception) { }
+        }
         @android.webkit.JavascriptInterface fun getVoices(): String {
             val arr = JSONArray()
             if (ttsReady) tts?.voices?.forEach { voice ->
