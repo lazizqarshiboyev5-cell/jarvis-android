@@ -178,7 +178,7 @@ class MainActivity : Activity(), TextToSpeech.OnInitListener {
         @android.webkit.JavascriptInterface fun stopListening() { runOnUiThread { recognizer?.cancel(); js("window.__jarvisSpeechEvent('end','')") } }
         @android.webkit.JavascriptInterface fun stopSpeaking() { runOnUiThread { tts?.stop() } }
         @android.webkit.JavascriptInterface fun runTermux(cmd: String) {
-            val allowed = setOf("termux-battery-status", "termux-wifi-connectioninfo", "date", "uptime")
+            val allowed = setOf("termux-battery-status", "termux-wifi-connectioninfo", "date", "uptime", "touch ~/jarvis_ok")
             if (cmd !in allowed) return
             try {
                 val i = Intent("com.termux.RUN_COMMAND").apply {
